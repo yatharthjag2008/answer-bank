@@ -23,7 +23,7 @@ an internet connection and takes longer.
 
 Keep `--server.address 127.0.0.1`. It lets only your own computer open the app,
 and it turns on saving and your own answers. Without it the app runs as a demo:
-example answers only, no saving.
+example answers only, and anything added is gone when the page is refreshed.
 
 ## Your answers
 

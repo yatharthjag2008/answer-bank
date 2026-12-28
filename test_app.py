@@ -9,7 +9,7 @@ import bank
 
 def make_example(folder):
     path = folder / "answers.example.json"
-    entry = {"id": 1, "question": "Why this internship?", "answer": "Example answer."}
+    entry = {"id": 1, "question": "Why this internship?", "answer": "Example answer.", "tags": []}
     path.write_text(json.dumps([entry]), encoding="utf-8")
     return path
 
@@ -47,13 +47,34 @@ def test_demo_ignores_private_file(tmp_path):
     assert path == str(tmp_path / "answers.example.json")
 
 
-def test_demo_has_no_save_form(tmp_path):
-    make_example(tmp_path)
+def test_demo_add_is_not_written_to_disk(tmp_path):
+    example = make_example(tmp_path)
+    before = example.read_bytes()
 
     page = run_app(tmp_path, local=False)
+    save(page, "New question?", "New answer.")
 
-    assert len(page.text_input) == 0
-    assert len(page.button) == 1
+    assert [item.label for item in page.expander] == ["Why this internship?", "New question?"]
+    assert example.read_bytes() == before
+    assert not (tmp_path / "private").exists()
+
+
+def test_demo_addition_is_not_seen_by_others(tmp_path):
+    make_example(tmp_path)
+    save(run_app(tmp_path, local=False), "New question?", "New answer.")
+
+    other_visitor = run_app(tmp_path, local=False)
+
+    assert len(other_visitor.expander) == 1
+
+
+def test_saved_tab_lists_new_answer(tmp_path):
+    make_example(tmp_path)
+
+    page = run_app(tmp_path)
+    save(page, "New question?", "New answer.")
+
+    assert [item.label for item in page.expander] == ["New question?"]
 
 
 def test_plain_start_is_the_demo():
@@ -61,7 +82,7 @@ def test_plain_start_is_the_demo():
     page = AppTest.from_file("app.py", default_timeout=120).run()
 
     assert not page.exception
-    assert len(page.text_input) == 0
+    assert page.info[0].value.startswith("Demo:")
 
 
 def test_first_save_creates_private_file(tmp_path):

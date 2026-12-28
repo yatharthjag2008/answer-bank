@@ -20,8 +20,8 @@ def answers_path(folder, local):
     return os.path.join(folder, "answers.example.json")
 
 
-def save_new_answer(folder):
-    """Runs when the Save button is pressed. Always writes to the private file."""
+def save_new_answer(folder, local):
+    """Runs when the Save button is pressed. Never writes to the example file."""
     question = st.session_state.new_question.strip()
     answer = st.session_state.new_answer.strip()
     if not question or not answer:
@@ -29,18 +29,25 @@ def save_new_answer(folder):
         return
 
     tags = [tag.strip() for tag in st.session_state.new_tags.split(",") if tag.strip()]
-    bank.add_answer(question, answer, tags, private_path(folder))
+    if local:
+        bank.add_answer(question, answer, tags, private_path(folder))
+        message = "Saved to private/answers.json."
+    else:
+        # The demo keeps additions in this visitor's browser session only.
+        entry = {"question": question, "answer": answer, "tags": tags}
+        st.session_state.setdefault("added", []).append(entry)
+        message = "Added. It will be gone when you refresh the page."
 
     # Empty the boxes only after a successful save, so nothing typed is lost.
     st.session_state.new_question = ""
     st.session_state.new_answer = ""
     st.session_state.new_tags = ""
-    st.session_state.message = (st.success, "Saved to private/answers.json.")
+    st.session_state.message = (st.success, message)
 
 
 def show_matches(question, entries):
     if not entries:
-        st.info("No saved answers yet. Add one below.")
+        st.info('No saved answers yet. Add one in the "Add a question" tab.')
         return
 
     # Streamlit keeps this result, so the model is only loaded once.
@@ -59,33 +66,49 @@ def show_matches(question, entries):
             st.code(entry["answer"], language=None, wrap_lines=True)
 
 
+def show_saved(entries):
+    st.caption(f"{len(entries)} saved. Click a question to see its answer.")
+    for entry in entries:
+        with st.expander(entry["question"]):
+            st.code(entry["answer"], language=None, wrap_lines=True)
+            if entry["tags"]:
+                st.caption("Tags: " + ", ".join(entry["tags"]))
+
+
 def main(folder=FOLDER, local=False):
-    # Without "local" this is the public demo: example answers only, no saving.
+    # Without "local" this is the public demo: it never writes to a file.
     st.title("Answer bank")
-
-    path = answers_path(folder, local)
+    st.write("Paste an application question to find an answer you have already written.")
     if not local:
-        st.info("Demo: the answers are made up, and saving is turned off.")
-    st.caption(f"Using {os.path.basename(path)}. Hover over an answer to see its copy button.")
+        st.info(
+            "Demo: the answers are made up. Anything you add is hidden from other "
+            "visitors and is gone when you refresh the page."
+        )
 
-    question = st.text_area("Paste a question")
-    st.button("Find matches")
-    if question.strip():
-        show_matches(question, bank.load_answers(path))
+    entries = bank.load_answers(answers_path(folder, local))
+    entries += st.session_state.get("added", [])
 
-    if not local:
-        return
+    find_tab, saved_tab, add_tab = st.tabs(["Find a match", "Saved questions", "Add a question"])
 
-    st.header("Save a new answer")
-    with st.form("new_entry"):
-        st.text_input("Question", key="new_question")
-        st.text_area("Answer", key="new_answer")
-        st.text_input("Tags (separate with commas)", key="new_tags")
-        st.form_submit_button("Save", on_click=save_new_answer, args=(folder,))
+    with find_tab:
+        question = st.text_area("Paste a question", placeholder="Why do you want this internship?")
+        st.button("Find matches", type="primary")
+        if question.strip():
+            show_matches(question, entries)
 
-    if "message" in st.session_state:
-        show, text = st.session_state.pop("message")
-        show(text)
+    with saved_tab:
+        show_saved(entries)
+
+    with add_tab:
+        with st.form("new_entry"):
+            st.text_input("Question", key="new_question")
+            st.text_area("Answer", key="new_answer")
+            st.text_input("Tags (optional, separate with commas)", key="new_tags")
+            st.form_submit_button("Save", on_click=save_new_answer, args=(folder, local))
+
+        if "message" in st.session_state:
+            show, text = st.session_state.pop("message")
+            show(text)
 
 
 if __name__ == "__main__":
