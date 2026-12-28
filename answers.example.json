@@ -1,0 +1,163 @@
+[
+  {
+    "id": 1,
+    "question": "Why do you want this scholarship?",
+    "answer": "This scholarship would let me cut my weekend shifts and spend that time on my robotics project and coursework.",
+    "tags": [
+      "motivation",
+      "scholarship"
+    ],
+    "word_count": 19,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 2,
+    "question": "Describe a challenge you overcame.",
+    "answer": "My first year I failed a calculus midterm. I started going to office hours twice a week and finished the course with a B.",
+    "tags": [
+      "challenge",
+      "growth"
+    ],
+    "word_count": 24,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 3,
+    "question": "What are your career goals?",
+    "answer": "I want to build software that makes public services easier to use, starting with an internship on a small product team.",
+    "tags": [
+      "goals"
+    ],
+    "word_count": 21,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 4,
+    "question": "Tell us about a leadership experience.",
+    "answer": "I led a team of four in our campus hackathon. I split the work, ran short check-ins, and made sure we shipped a demo.",
+    "tags": [
+      "leadership",
+      "teamwork"
+    ],
+    "word_count": 24,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 5,
+    "question": "Why are you interested in this internship?",
+    "answer": "Your team ships tools that students actually use, and I want to learn how code gets reviewed, tested and released.",
+    "tags": [
+      "motivation",
+      "internship"
+    ],
+    "word_count": 20,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 6,
+    "question": "What is your greatest strength?",
+    "answer": "I finish what I start. When a task gets boring or confusing, I break it into smaller pieces and keep going.",
+    "tags": [
+      "strengths"
+    ],
+    "word_count": 21,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 7,
+    "question": "What is your greatest weakness?",
+    "answer": "I used to wait too long before asking for help. Now I ask after thirty minutes of being stuck.",
+    "tags": [
+      "weakness",
+      "growth"
+    ],
+    "word_count": 19,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 8,
+    "question": "Describe a project you are proud of.",
+    "answer": "I built a bus arrival tracker for my dorm. About forty neighbors used it, and their feedback taught me to fix bugs quickly.",
+    "tags": [
+      "project",
+      "technical"
+    ],
+    "word_count": 23,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 9,
+    "question": "How have you served your community?",
+    "answer": "I tutor middle school students in math every Saturday at our local library, and I help plan the summer program.",
+    "tags": [
+      "service"
+    ],
+    "word_count": 20,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 10,
+    "question": "Describe a time you worked in a team.",
+    "answer": "In a lab group, two of us disagreed about the design. We tested both ideas for an hour and picked the faster one.",
+    "tags": [
+      "teamwork"
+    ],
+    "word_count": 23,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 11,
+    "question": "How will you use the award money?",
+    "answer": "I will use it for textbooks, a bus pass and a used laptop that can run the tools my classes require.",
+    "tags": [
+      "scholarship",
+      "finances"
+    ],
+    "word_count": 21,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 12,
+    "question": "Why did you choose your major?",
+    "answer": "I chose computer science after automating a spreadsheet for my family's shop and seeing how much time it saved them.",
+    "tags": [
+      "motivation",
+      "background"
+    ],
+    "word_count": 20,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 13,
+    "question": "Tell us about a failure.",
+    "answer": "My club app missed its launch because I added too many features. I now release the smallest useful version first.",
+    "tags": [
+      "failure",
+      "growth"
+    ],
+    "word_count": 20,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 14,
+    "question": "What makes you a strong candidate?",
+    "answer": "I learn quickly, I communicate early when something is wrong, and I have shipped two small projects that people used.",
+    "tags": [
+      "strengths",
+      "internship"
+    ],
+    "word_count": 20,
+    "date": "2026-12-27"
+  },
+  {
+    "id": 15,
+    "question": "Where do you see yourself in five years?",
+    "answer": "I hope to be a software engineer who mentors newer students and still volunteers as a tutor on weekends.",
+    "tags": [
+      "goals",
+      "service"
+    ],
+    "word_count": 19,
+    "date": "2026-12-27"
+  }
+]
