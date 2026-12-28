@@ -4,7 +4,7 @@ Save the answers you write for applications, then reuse them. Paste a new
 question and the app shows the three saved questions closest in meaning, with
 their scores and full answers.
 
-**[Try the live demo](https://answer-bank-2elfolfkning5db9w2h3hz.streamlit.app/)**
+**Live demo:** https://answer-bank-2elfolfkning5db9w2h3hz.streamlit.app/
 (example answers only, nothing is saved). To use your own answers, run it on
 your computer.
 
