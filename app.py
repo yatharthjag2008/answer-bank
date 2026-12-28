@@ -13,9 +13,9 @@ def private_path(folder):
     return os.path.join(folder, "private", "answers.json")
 
 
-def answers_path(folder):
+def answers_path(folder, local):
     """The file to read: your own answers if you have any, else the examples."""
-    if os.path.exists(private_path(folder)):
+    if local and os.path.exists(private_path(folder)):
         return private_path(folder)
     return os.path.join(folder, "answers.example.json")
 
@@ -59,16 +59,22 @@ def show_matches(question, entries):
             st.code(entry["answer"], language=None, wrap_lines=True)
 
 
-def main(folder=FOLDER):
+def main(folder=FOLDER, local=False):
+    # Without "local" this is the public demo: example answers only, no saving.
     st.title("Answer bank")
 
-    path = answers_path(folder)
+    path = answers_path(folder, local)
+    if not local:
+        st.info("Demo: the answers are made up, and saving is turned off.")
     st.caption(f"Using {os.path.basename(path)}. Hover over an answer to see its copy button.")
 
     question = st.text_area("Paste a question")
     st.button("Find matches")
     if question.strip():
         show_matches(question, bank.load_answers(path))
+
+    if not local:
+        return
 
     st.header("Save a new answer")
     with st.form("new_entry"):
@@ -83,4 +89,5 @@ def main(folder=FOLDER):
 
 
 if __name__ == "__main__":
-    main()
+    # Only a server that is closed to other computers may use your own answers.
+    main(local=st.get_option("server.address") == "127.0.0.1")

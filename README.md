@@ -11,12 +11,15 @@ On Windows, with Python 3.13, from the project folder:
 ```
 py -3.13 -m venv venv
 venv\Scripts\python -m pip install -r requirements.txt
-venv\Scripts\python -m streamlit run app.py
+venv\Scripts\python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 The first search downloads the matching model (`all-MiniLM-L6-v2`), so it needs
-an internet connection and takes longer. The app only accepts connections from
-your own computer.
+an internet connection and takes longer.
+
+Keep `--server.address 127.0.0.1`. It lets only your own computer open the app,
+and it turns on saving and your own answers. Without it the app runs as a demo:
+example answers only, no saving.
 
 ## Your answers
 

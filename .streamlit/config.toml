@@ -1,6 +1,2 @@
-[server]
-# Only this computer can open the app, not others on the same Wi-Fi.
-address = "127.0.0.1"
-
 [browser]
 gatherUsageStats = false

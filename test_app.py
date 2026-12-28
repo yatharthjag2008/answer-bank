@@ -14,14 +14,15 @@ def make_example(folder):
     return path
 
 
-def run_app(folder):
+def run_app(folder, local=True):
     # AppTest copies this function into its own script, so it imports inside.
-    def script(folder):
+    def script(folder, local):
         import app
 
-        app.main(folder)
+        app.main(folder, local)
 
-    return AppTest.from_function(script, args=(str(folder),), default_timeout=120).run()
+    args = (str(folder), local)
+    return AppTest.from_function(script, args=args, default_timeout=120).run()
 
 
 def save(page, question, answer):
@@ -32,12 +33,35 @@ def save(page, question, answer):
 
 
 def test_uses_example_without_private_file(tmp_path):
-    assert app.answers_path(str(tmp_path)) == str(tmp_path / "answers.example.json")
+    assert app.answers_path(str(tmp_path), local=True) == str(tmp_path / "answers.example.json")
 
 
 def test_uses_private_file_when_it_exists(tmp_path):
     bank.save_answers([], app.private_path(str(tmp_path)))
-    assert app.answers_path(str(tmp_path)) == app.private_path(str(tmp_path))
+    assert app.answers_path(str(tmp_path), local=True) == app.private_path(str(tmp_path))
+
+
+def test_demo_ignores_private_file(tmp_path):
+    bank.save_answers([], app.private_path(str(tmp_path)))
+    path = app.answers_path(str(tmp_path), local=False)
+    assert path == str(tmp_path / "answers.example.json")
+
+
+def test_demo_has_no_save_form(tmp_path):
+    make_example(tmp_path)
+
+    page = run_app(tmp_path, local=False)
+
+    assert len(page.text_input) == 0
+    assert len(page.button) == 1
+
+
+def test_plain_start_is_the_demo():
+    # This is how the website runs it: no server address is set.
+    page = AppTest.from_file("app.py", default_timeout=120).run()
+
+    assert not page.exception
+    assert len(page.text_input) == 0
 
 
 def test_first_save_creates_private_file(tmp_path):
