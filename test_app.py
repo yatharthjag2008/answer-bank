@@ -1,4 +1,5 @@
 # Every test uses a temporary folder, so your real answers are never touched.
+import copy
 import json
 
 from streamlit.testing.v1 import AppTest
@@ -12,6 +13,43 @@ def make_example(folder):
     entry = {"id": 1, "question": "Why this internship?", "answer": "Example answer.", "tags": []}
     path.write_text(json.dumps([entry]), encoding="utf-8")
     return path
+
+
+class FakeStore:
+    """Stands in for the database."""
+
+    def __init__(self):
+        self.rows = {}
+        self.broken = False  # Nothing works.
+        self.read_only = False  # Reading works, saving fails.
+
+    def load(self, user_id):
+        if self.broken:
+            raise ConnectionError
+        return copy.deepcopy(self.rows.get(user_id))
+
+    def save(self, user_id, answers):
+        if self.broken or self.read_only:
+            raise ConnectionError
+        self.rows[user_id] = copy.deepcopy(answers)
+
+    def delete(self, user_id):
+        self.rows.pop(user_id, None)
+
+
+def run_account(folder, store, user_id):
+    def script(folder, store, user_id):
+        import app
+
+        app.main(folder, store=store, user_id=user_id)
+
+    args = (str(folder), store, user_id)
+    return AppTest.from_function(script, args=args, default_timeout=120).run()
+
+
+def edit_first_answer(page, text):
+    page.text_area(key="edit_1").input(text)
+    page.button(key="save_1").click().run()
 
 
 def run_app(folder, local=True):
@@ -28,8 +66,7 @@ def run_app(folder, local=True):
 def save(page, question, answer):
     page.text_input(key="new_question").input(question)
     page.text_area(key="new_answer").input(answer)
-    # The Save button is the second button, after "Find matches".
-    page.button[1].click().run()
+    next(button for button in page.button if button.label == "Save").click().run()
 
 
 def test_uses_example_without_private_file(tmp_path):
@@ -79,7 +116,9 @@ def test_saved_tab_lists_new_answer(tmp_path):
 
 def test_plain_start_is_the_demo():
     # This is how the website runs it: no server address is set.
-    page = AppTest.from_file("app.py", default_timeout=120).run()
+    page = AppTest.from_file("app.py", default_timeout=120)
+    page.secrets["unused"] = "x"  # Ignores any secrets.toml on this computer.
+    page.run()
 
     assert not page.exception
     assert page.info[0].value.startswith("Demo:")
@@ -128,3 +167,82 @@ def test_low_score_says_no_good_match(tmp_path):
 
     assert page.error[0].value == "No good match"
     assert len(page.warning) == 1
+
+
+def test_website_with_accounts_asks_to_log_in():
+    page = AppTest.from_file("app.py", default_timeout=120)
+    page.secrets["auth"] = {"cookie_secret": "test"}
+    page.secrets["supabase"] = {"url": "https://example.invalid", "key": "test"}
+    page.run()
+
+    assert not page.exception
+    assert [button.label for button in page.button] == ["Log in with Google"]
+    assert len(page.text_area) == 0
+
+
+def test_edit_shows_only_for_that_account(tmp_path):
+    example = make_example(tmp_path)
+    before = example.read_bytes()
+    store = FakeStore()
+
+    page = run_account(tmp_path, store, "alice")
+    edit_first_answer(page, "Alice's answer.")
+
+    assert not page.exception
+    assert run_account(tmp_path, store, "alice").code[0].value == "Alice's answer."
+    assert run_account(tmp_path, store, "bob").code[0].value == "Example answer."
+    assert example.read_bytes() == before
+
+
+def test_account_can_add_a_question(tmp_path):
+    make_example(tmp_path)
+    store = FakeStore()
+
+    page = run_account(tmp_path, store, "alice")
+    save(page, "New question?", "New answer.")
+
+    assert [entry["id"] for entry in store.rows["alice"]] == [1, 2]
+    assert not (tmp_path / "private").exists()
+
+
+def test_failed_save_keeps_the_typed_text(tmp_path):
+    make_example(tmp_path)
+    store = FakeStore()
+    page = run_account(tmp_path, store, "alice")
+
+    store.read_only = True
+    save(page, "New question?", "New answer.")
+
+    assert store.rows == {}
+    assert page.text_area(key="new_answer").value == "New answer."
+    assert page.error[0].value.startswith("Could not save")
+
+
+def test_database_outage_keeps_the_typed_text(tmp_path):
+    make_example(tmp_path)
+    store = FakeStore()
+    page = run_account(tmp_path, store, "alice")
+
+    store.broken = True
+    save(page, "New question?", "New answer.")
+    assert page.error[0].value.startswith("Could not reach")
+
+    store.broken = False
+    page.run()
+    assert page.text_area(key="new_answer").value == "New answer."
+
+
+def test_delete_needs_the_box_ticked(tmp_path):
+    make_example(tmp_path)
+    store = FakeStore()
+    page = run_account(tmp_path, store, "alice")
+    edit_first_answer(page, "Alice's answer.")
+    delete = lambda: next(b for b in page.button if b.label == "Delete").click().run()
+
+    delete()
+    assert "alice" in store.rows
+
+    page.checkbox(key="confirm_delete").check()
+    delete()
+    assert "alice" not in store.rows
+    assert page.text_area(key="edit_1").value == "Example answer."

@@ -5,8 +5,8 @@ question and the app shows the three saved questions closest in meaning, with
 their scores and full answers.
 
 **Live demo:** https://answer-bank-2elfolfkning5db9w2h3hz.streamlit.app/
-(example answers only, nothing is saved). To use your own answers, run it on
-your computer.
+(log in with Google to keep your own copy of the answers). The site's owner can
+read what you save there. To keep your answers private, run it on your computer.
 
 ## How to run it
 
@@ -22,8 +22,8 @@ The first search downloads the matching model (`all-MiniLM-L6-v2`), so it needs
 an internet connection and takes longer.
 
 Keep `--server.address 127.0.0.1`. It lets only your own computer open the app,
-and it turns on saving and your own answers. Without it the app runs as a demo:
-example answers only, and anything added is gone when the page is refreshed.
+and it turns on your own answers, with no login. Without it the app runs as the
+website does.
 
 ## Your answers
 
@@ -36,6 +36,32 @@ An example entry:
 - Question: What are your career goals?
 - Answer: I want to build software that makes public services easier to use,
   starting with an internship on a small product team.
+
+## Accounts on the website
+
+With login set up, each person signs in with Google, can change the example
+answers, add questions and delete their data. Without it the site is a demo that
+saves nothing. To set it up:
+
+1. Create a Supabase project and run `supabase_table.sql` in its SQL Editor.
+2. In Google Cloud Console, create an OAuth client of type "Web application".
+   Its redirect URI is the site's address followed by `/oauth2callback`.
+3. In the app's settings on Streamlit Community Cloud, add these secrets:
+
+```toml
+[auth]
+redirect_uri = "https://YOUR-APP.streamlit.app/oauth2callback"
+cookie_secret = "a long random string"
+client_id = "from Google"
+client_secret = "from Google"
+server_metadata_url = "https://accounts.google.com/.well-known/openid-configuration"
+
+[supabase]
+url = "the project URL"
+key = "the secret key (starts with sb_secret_)"
+```
+
+Never put these in a file that git tracks.
 
 ## Results
 
