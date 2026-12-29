@@ -128,6 +128,25 @@ def show_closest(question):
     st.session_state.closest_for = question
 
 
+def show_others(question, entries, top):
+    """List every saved question outside the top 3, best first, in small text."""
+    shown = [entry for score, entry in top]
+    rest = [entry for entry in entries if entry not in shown]
+    if not rest:
+        return
+
+    st.divider()
+    st.caption("Other saved questions")
+    # The matcher gives 3 at a time, so keep asking until none are left.
+    while rest:
+        matches = match_meaning.find_matches(question, rest)
+        for score, entry in matches:
+            st.caption(f"**{entry['question']}** (score {score:.4f})")
+            st.caption(entry["answer"])
+        shown = [entry for score, entry in matches]
+        rest = [entry for entry in rest if entry not in shown]
+
+
 def show_matches(question, entries):
     if not entries:
         st.info('No saved answers yet. Add one in the "Add a question" tab.')
@@ -154,6 +173,8 @@ def show_matches(question, entries):
             st.caption(f"Score: {score:.4f}")
             # st.code shows a copy button in its top right corner.
             st.code(entry["answer"], language=None, wrap_lines=True)
+
+    show_others(question, entries, matches)
 
 
 def show_saved(entries, folder, store, user_id):

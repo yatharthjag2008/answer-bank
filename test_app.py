@@ -256,3 +256,21 @@ def test_delete_needs_the_box_ticked(tmp_path):
     delete()
     assert "alice" not in store.rows
     assert page.text_area(key="edit_1").value == "Example answer."
+
+
+def test_others_are_listed_once_below_the_top_3(tmp_path):
+    questions = ["Why this internship?"] + [f"Saved question {n}?" for n in range(2, 9)]
+    entries = [
+        {"id": n, "question": question, "answer": f"Answer {n}.", "tags": []}
+        for n, question in enumerate(questions, start=1)
+    ]
+    bank.save_answers(entries, str(tmp_path / "answers.example.json"))
+
+    page = run_app(tmp_path)
+    page.text_area[0].input("Why this internship?").run()
+
+    assert len(page.subheader) == 3
+    top = [item.value[3:] for item in page.subheader]
+    others = [item.value for item in page.caption if item.value.startswith("**")]
+    others = [text[2:].split("**")[0] for text in others]
+    assert sorted(top + others) == sorted(questions)
