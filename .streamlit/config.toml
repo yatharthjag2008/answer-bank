@@ -1,2 +1,6 @@
 [browser]
 gatherUsageStats = false
+
+[theme]
+# Makes the answers easier to read.
+codeFontSize = "1.1rem"

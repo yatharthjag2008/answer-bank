@@ -124,6 +124,10 @@ def keep_typed_text():
             st.session_state[key] = st.session_state[key]
 
 
+def show_closest(question):
+    st.session_state.closest_for = question
+
+
 def show_matches(question, entries):
     if not entries:
         st.info('No saved answers yet. Add one in the "Add a question" tab.')
@@ -135,11 +139,18 @@ def show_matches(question, entries):
 
     if matches[0][0] < CUTOFF:
         st.error("No good match")
+        # Remember which question was asked for, so a new question hides them again.
+        if st.session_state.get("closest_for") != question:
+            st.button("Want to see the closest ones?", on_click=show_closest, args=(question,))
+            return
+        st.header("Closest ones")
+    else:
+        st.header(f"Top {len(matches)} best matches")
     st.warning("Check that the answer fits. The matcher often misses questions you have no answer for.")
 
-    for score, entry in matches:
+    for number, (score, entry) in enumerate(matches, start=1):
         with st.container(border=True):
-            st.text(entry["question"])
+            st.subheader(f"{number}. {entry['question']}", anchor=False)
             st.caption(f"Score: {score:.4f}")
             # st.code shows a copy button in its top right corner.
             st.code(entry["answer"], language=None, wrap_lines=True)

@@ -155,6 +155,7 @@ def test_good_match_shows_answer(tmp_path):
 
     assert not page.exception
     assert len(page.error) == 0
+    assert page.header[0].value == "Top 1 best matches"
     assert page.code[0].value == "Example answer."
     assert len(page.warning) == 1
 
@@ -166,7 +167,16 @@ def test_low_score_says_no_good_match(tmp_path):
     page.text_area[0].input("Favorite pizza topping?").run()
 
     assert page.error[0].value == "No good match"
+    assert len(page.subheader) == 0
+
+    closest = "Want to see the closest ones?"
+    next(button for button in page.button if button.label == closest).click().run()
+    assert page.header[0].value == "Closest ones"
+    assert page.subheader[0].value == "1. Why this internship?"
     assert len(page.warning) == 1
+
+    page.text_area[0].input("Favorite ice cream flavor?").run()
+    assert len(page.subheader) == 0
 
 
 def test_website_with_accounts_asks_to_log_in():
