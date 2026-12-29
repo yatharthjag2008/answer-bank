@@ -167,9 +167,10 @@ def show_matches(question, entries):
         st.header(f"Top {len(matches)} best matches")
     st.warning("Check that the answer fits. The matcher often misses questions you have no answer for.")
 
-    for number, (score, entry) in enumerate(matches, start=1):
+    # There are never more than 3 matches, so zip stops at the last one.
+    for label, (score, entry) in zip(["Closest match", "2nd", "3rd"], matches):
         with st.container(border=True):
-            st.subheader(f"{number}. {entry['question']}", anchor=False)
+            st.subheader(f"{label}: {entry['question']}", anchor=False)
             st.caption(f"Score: {score:.4f}")
             # st.code shows a copy button in its top right corner.
             st.code(entry["answer"], language=None, wrap_lines=True)

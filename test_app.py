@@ -172,7 +172,7 @@ def test_low_score_says_no_good_match(tmp_path):
     closest = "Want to see the closest ones?"
     next(button for button in page.button if button.label == closest).click().run()
     assert page.header[0].value == "Closest ones"
-    assert page.subheader[0].value == "1. Why this internship?"
+    assert page.subheader[0].value == "Closest match: Why this internship?"
     assert len(page.warning) == 1
 
     page.text_area[0].input("Favorite ice cream flavor?").run()
@@ -270,7 +270,9 @@ def test_others_are_listed_once_below_the_top_3(tmp_path):
     page.text_area[0].input("Why this internship?").run()
 
     assert len(page.subheader) == 3
-    top = [item.value[3:] for item in page.subheader]
+    labels = [item.value.split(": ", 1)[0] for item in page.subheader]
+    assert labels == ["Closest match", "2nd", "3rd"]
+    top = [item.value.split(": ", 1)[1] for item in page.subheader]
     others = [item.value for item in page.caption if item.value.startswith("**")]
     others = [text[2:].split("**")[0] for text in others]
     assert sorted(top + others) == sorted(questions)
